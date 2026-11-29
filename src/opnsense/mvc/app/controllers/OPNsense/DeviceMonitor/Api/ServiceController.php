@@ -1,7 +1,11 @@
 <?php
 
 // Předpony: arr = pole, i = celé číslo, o = objekt, s = řetězec.
-// Historie: 2.4.14 – kontrola PID a práv pro ovládání služby.
+// Historie: 2.4.24 – ukončení probíhajícího poslechu mDNS.
+// 2.4.22 – ověření délky poslechu mDNS.
+// 2.4.21 – spuštění poslechu na pozadí a průběžné výsledky.
+// 2.4.18 – ruční poslech mDNS pro vybraný rozsah.
+// 2.4.14 – kontrola PID a práv pro ovládání služby.
 // 2.3.7 – sjednocení typových předpon proměnných.
 
 namespace OPNsense\DeviceMonitor\Api;
@@ -24,6 +28,73 @@ class ServiceController extends ApiControllerBase
         }
         
         return ['result' => 'failed'];
+    }
+
+    /** Vstup: rozsah a identifikátor v POST. Výstup: identifikátor spuštěného poslechu. */
+    public function mdnsAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['result' => 'failed'];
+        }
+        $this->throwReadOnly();
+
+        $sScope = $this->request->getPost('scope', 'string', '');
+        $sTarget = $this->request->getPost('target', 'string', '');
+        $sDuration = $this->request->getPost('duration', 'string', '180');
+        if (!is_string($sScope) || !is_string($sTarget) || !in_array($sDuration, ['25', '60', '180'], true)) {
+            return ['result' => 'failed'];
+        }
+        switch ($sScope) {
+            case 'device':
+                if (!preg_match('/^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/iD', $sTarget)) {
+                    return ['result' => 'failed'];
+                }
+                break;
+            case 'vlan':
+                if (!preg_match('/^[A-Z0-9_.:-]{1,64}$/iD', $sTarget)) {
+                    return ['result' => 'failed'];
+                }
+                break;
+            case 'all':
+                $sTarget = '-';
+                break;
+            default:
+                return ['result' => 'failed'];
+        }
+
+        $sJob = bin2hex(random_bytes(16));
+        $oBackend = new Backend();
+        $sResponse = $oBackend->configdpRun('devicemonitor mdns', [$sJob, $sScope, $sTarget, $sDuration], true, 5);
+        return trim($sResponse) !== '' ? ['result' => 'started', 'job' => $sJob, 'duration' => (int)$sDuration] : ['result' => 'failed'];
+    }
+
+    /** Vstup: identifikátor poslechu v POST. Výstup: průběžný nebo finální výsledek. */
+    public function mdnsprogressAction()
+    {
+        return $this->requestMdnsJob('mdnsprogress');
+    }
+
+    /** Vstup: identifikátor poslechu v POST. Výstup: potvrzení požadavku na ukončení. */
+    public function mdnsstopAction()
+    {
+        return $this->requestMdnsJob('mdnsstop');
+    }
+
+    /** Předá požadavek na stav nebo zastavení konkrétního poslechu do configd. */
+    private function requestMdnsJob(string $sAction): array
+    {
+        if (!$this->request->isPost()) {
+            return ['result' => 'failed'];
+        }
+        $this->throwReadOnly();
+        $sJob = $this->request->getPost('job', 'string', '');
+        if (!is_string($sJob) || !preg_match('/^[0-9a-f]{32}$/D', $sJob)) {
+            return ['result' => 'failed'];
+        }
+        $oBackend = new Backend();
+        $sResponse = $oBackend->configdpRun('devicemonitor ' . $sAction, [$sJob], false, 3);
+        $arrResult = json_decode($sResponse, true);
+        return is_array($arrResult) ? $arrResult : ['result' => 'failed'];
     }
 
     /**

@@ -1,7 +1,11 @@
 <?php
 
 // Předpony: arr = pole, s = řetězec.
-// Historie: 2.4.14 – ovládání podle práv a zobrazení uložených tajných údajů.
+// Historie: 2.4.24 – popisky pro zastavení poslechu a schránku.
+// 2.4.20 – popisky výpisu paketů mDNS.
+// 2.4.19 – popisky diagnostiky odposlechu.
+// 2.4.18 – popisky ručního poslechu mDNS.
+// 2.4.14 – ovládání podle práv a zobrazení uložených tajných údajů.
 // 2.4.13 – překlady nápovědy ke všem nastavením.
 // 2.4.12 – popisky režimů dávkování e-mailů.
 // 2.4.11 – popisky časů dávkování e-mailů.
@@ -25,6 +29,44 @@ class IndexController extends \OPNsense\Base\IndexController
     public function devicesAction()
     {
         $this->setDeviceMonitorLabels([
+            'mdns_title' => 'Listen for mDNS',
+            'mdns_duration' => 'Listening duration',
+            'mdns_description' => 'Listen for device names and services announced on their local interfaces.',
+            'mdns_device' => 'One device',
+            'mdns_vlan' => 'One VLAN or interface',
+            'mdns_scope' => 'Scope',
+            'mdns_target' => 'Device or segment',
+            'mdns_stop' => 'Stop listening',
+            'mdns_stopping' => 'Stopping listening…',
+            'mdns_stopped' => 'Listening stopped. Results captured so far are shown below.',
+            'mdns_stop_error' => 'Could not stop listening.',
+            'mdns_copy' => 'Copy results',
+            'mdns_copied' => 'Copied to clipboard.',
+            'mdns_copy_error' => 'Could not copy results to the clipboard.',
+            'mdns_start' => 'Start listening',
+            'mdns_working' => 'Listening for announcements…',
+            'mdns_empty' => 'No matching announcement was captured. Try again while the device or service starts.',
+            'mdns_error' => 'Could not start or complete mDNS listening.',
+            'mdns_busy' => 'An mDNS listening session is already running.',
+            'mdns_no_targets' => 'No matching devices are currently available in Hostwatch and Device Monitor.',
+            'mdns_too_many' => 'Too many interfaces. Choose one VLAN or device.',
+            'mdns_partial' => 'Results may be incomplete. A capture failed or reached its packet limit.',
+            'mdns_current' => 'Current name',
+            'mdns_names' => 'mDNS names',
+            'mdns_services' => 'Announced services',
+            'mdns_seen' => 'Captured at',
+            'mdns_diagnostic' => 'Selected devices: %1 · mDNS packets: %2 · From selected devices: %3 · Replies with usable records: %4',
+            'mdns_interface_error' => 'Capture failed on this interface.',
+            'mdns_trace_title' => 'Captured mDNS traffic',
+            'mdns_trace_help' => 'Passive capture sends no queries. This list shows the last 20 decoded packets per interface, including traffic from other devices.',
+            'mdns_trace_query' => 'Query',
+            'mdns_trace_reply' => 'Reply or announcement',
+            'mdns_trace_selected' => 'Selected device',
+            'mdns_trace_empty' => 'No decoded mDNS packets to display.',
+            'mdns_trace_interface' => 'Capture interface',
+            'mdns_trace_route' => 'Source → destination',
+            'mdns_trace_content' => 'Packet summary',
+            'mdns_use' => 'Use this name',
             'device_activity' => 'Device activity',
             'hostwatch_source' => 'Hostwatch',
             'firewall_source' => 'Firewall (IP counters)',

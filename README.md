@@ -8,12 +8,13 @@ Device Monitor is an OPNsense plugin that tracks network devices using the built
 
 - View detected devices by MAC and IP address, hostname, vendor, VLAN and last Hostwatch observation.
 - Mark known devices, check them with a manual ping and export the filtered list to CSV. Optional firewall statistics supplement Hostwatch activity.
+- Listen for mDNS on demand to find device names and advertised services, with a live packet view and results you can copy.
 - Send email directly over SMTP. Existing local Sendmail/Postfix setups are supported. Send webhooks to ntfy.sh, Discord or a generic HTTP endpoint.
 - View device counts and service status in the OPNsense Lobby widget, and manage the service in the web interface.
 
 ## Installation
 
-Requires **OPNsense 26.1.5 or later**. Follow the [installation guide](doc/en/01_INSTALLATION.md).
+Requires **OPNsense 26.1.5 or later**. Download the installation ZIP from [GitHub Releases](https://github.com/hacesoft/opnsense-devicemonitor/releases) and follow the [installation and upgrade guide](doc/en/01_INSTALLATION.md).
 
 ## Documentation
 

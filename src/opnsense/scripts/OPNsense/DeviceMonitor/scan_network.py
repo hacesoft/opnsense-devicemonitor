@@ -2,7 +2,8 @@
 
 # Předpony: b = příznak, d = slovník, i = celé číslo, l = seznam, o = objekt, s = řetězec, set = množina, t = n-tice, x = proměnlivý typ.
 # U konstant jsou tytéž předpony uvedené velkým písmenem.
-# Historie: 2.4.16 – kontrola vstupních záznamů Hostwatch.
+# Historie: 2.4.18 – předání názvu rozhraní z Hostwatch pro ruční poslech mDNS.
+# 2.4.16 – kontrola vstupních záznamů Hostwatch.
 # 2.4.15 – samostatná trvalá fronta webhooků a postupné čtení Hostwatch.
 # 2.4.11 – zařazení nových zařízení do trvalé e-mailové fronty.
 # 2.3.7 – sjednocení typových předpon proměnných.
@@ -209,7 +210,7 @@ def normalize_hostwatch_row(o_row, o_now):
     s_vendor = re.sub(r'[\x00-\x1f\x7f]', ' ', x_vendor[:40]).strip() if isinstance(x_vendor, str) else ''
     return {
         'mac': s_mac, 'ip': str(o_ip), 'hostname': '', 'vendor': s_vendor or 'Unknown',
-        'vlan': map_interface_to_vlan(s_interface), 'first_seen': min(s_first_seen, s_last_seen),
+        'vlan': map_interface_to_vlan(s_interface), 'interface': s_interface, 'first_seen': min(s_first_seen, s_last_seen),
         'last_seen': s_last_seen,
     }
 

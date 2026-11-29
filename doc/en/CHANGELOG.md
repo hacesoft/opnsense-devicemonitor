@@ -2,6 +2,38 @@
 
 [Project overview](../../README.md) · [Česky](../cz/HISTORIE_VERZI.md)
 
+## v2.4.25
+
+- Show full current and discovered hostnames on one line in mDNS results.
+
+## v2.4.24
+
+- Stop a running mDNS capture and copy the results to the clipboard.
+
+## v2.4.23
+
+- Add a visible border and inner spacing to the mDNS dialog.
+
+## v2.4.22
+
+- Choose the passive mDNS listening duration, show a countdown, and keep the most recent packets visible.
+
+## v2.4.21
+
+- Open the mDNS packet list immediately and update it during capture.
+
+## v2.4.20
+
+- Show captured mDNS queries and replies in an expandable packet list.
+
+## v2.4.19
+
+- Extend manual mDNS listening to 25 seconds, close captures gracefully, and show per-interface packet counts.
+
+## v2.4.18
+
+- Add manual, passive mDNS listening for device names and announced services.
+
 ## v2.4.17
 
 - The dashboard widget counts recent activity from Hostwatch and, when enabled and permitted, from firewall packet counters.

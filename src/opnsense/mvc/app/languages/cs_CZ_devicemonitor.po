@@ -9,7 +9,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Device Monitor 2.4.17\n"
+"Project-Id-Version: Device Monitor 2.4.25\n"
 "POT-Creation-Date: 2026-04-10 00:00+0000\n"
 "PO-Revision-Date: 2026-04-10 00:00+0100\n"
 "Last-Translator: Hacesoft\n"
@@ -654,3 +654,117 @@ msgstr "SMTP server musí být název hostitele nebo IP adresa"
 
 msgid "Invalid interface list"
 msgstr "Neplatný seznam rozhraní"
+
+msgid "Listen for mDNS"
+msgstr "Poslech mDNS"
+
+msgid "Listen for device names and services announced on their local interfaces."
+msgstr "Poslouchá oznámení názvů a služeb na místních rozhraních."
+
+msgid "One device"
+msgstr "Jedno zařízení"
+
+msgid "One VLAN or interface"
+msgstr "Jeden VLAN nebo rozhraní"
+
+msgid "Scope"
+msgstr "Rozsah"
+
+msgid "Device or segment"
+msgstr "Zařízení nebo segment"
+
+msgid "Start listening"
+msgstr "Spustit poslech"
+
+msgid "Listening for announcements…"
+msgstr "Čekám na oznámení…"
+
+msgid "No matching announcement was captured. Try again while the device or service starts."
+msgstr "Žádné odpovídající oznámení se nezachytilo. Zkus poslech při spuštění zařízení nebo služby."
+
+msgid "Could not start or complete mDNS listening."
+msgstr "Poslech mDNS se nepodařilo spustit nebo dokončit."
+
+msgid "An mDNS listening session is already running."
+msgstr "Jiný poslech mDNS právě probíhá."
+
+msgid "No matching devices are currently available in Hostwatch and Device Monitor."
+msgstr "Odpovídající zařízení nejsou právě dostupná v Hostwatch i Device Monitoru."
+
+msgid "Too many interfaces. Choose one VLAN or device."
+msgstr "Příliš mnoho rozhraní. Vyber jeden VLAN nebo zařízení."
+
+msgid "Results may be incomplete. A capture failed or reached its packet limit."
+msgstr "Výsledky mohou být neúplné. Poslech na některém rozhraní selhal nebo dosáhl limitu paketů."
+
+msgid "Current name"
+msgstr "Současný název"
+
+msgid "mDNS names"
+msgstr "Názvy z mDNS"
+
+msgid "Announced services"
+msgstr "Oznámené služby"
+
+msgid "Captured at"
+msgstr "Čas zachycení"
+
+msgid "Use this name"
+msgstr "Použít tento název"
+
+msgid "Selected devices: %1 · mDNS packets: %2 · From selected devices: %3 · Replies with usable records: %4"
+msgstr "Vybraná zařízení: %1 · Pakety mDNS: %2 · Od vybraných zařízení: %3 · Odpovědi s použitelnými záznamy: %4"
+
+msgid "Capture failed on this interface."
+msgstr "Poslech na tomto rozhraní selhal."
+
+msgid "Captured mDNS traffic"
+msgstr "Zachycený provoz mDNS"
+
+msgid "Passive capture sends no queries. This list shows the last 20 decoded packets per interface, including traffic from other devices."
+msgstr "Pasivní poslech neposílá dotazy. Seznam ukazuje posledních 20 rozpoznaných paketů na každém rozhraní, včetně provozu ostatních zařízení."
+
+msgid "Query"
+msgstr "Dotaz"
+
+msgid "Reply or announcement"
+msgstr "Odpověď nebo oznámení"
+
+msgid "Selected device"
+msgstr "Vybrané zařízení"
+
+msgid "No decoded mDNS packets to display."
+msgstr "Žádné rozpoznané mDNS pakety k zobrazení."
+
+msgid "Capture interface"
+msgstr "Rozhraní poslechu"
+
+msgid "Source → destination"
+msgstr "Zdroj → cíl"
+
+msgid "Packet summary"
+msgstr "Obsah paketu"
+
+msgid "Listening duration"
+msgstr "Délka poslechu"
+
+msgid "Stop listening"
+msgstr "Zastavit poslech"
+
+msgid "Stopping listening…"
+msgstr "Zastavuji poslech…"
+
+msgid "Listening stopped. Results captured so far are shown below."
+msgstr "Poslech zastaven. Níže jsou dosavadní výsledky."
+
+msgid "Could not stop listening."
+msgstr "Poslech se nepodařilo zastavit."
+
+msgid "Copy results"
+msgstr "Kopírovat výsledky"
+
+msgid "Copied to clipboard."
+msgstr "Zkopírováno do schránky."
+
+msgid "Could not copy results to the clipboard."
+msgstr "Výsledky se nepodařilo zkopírovat do schránky."

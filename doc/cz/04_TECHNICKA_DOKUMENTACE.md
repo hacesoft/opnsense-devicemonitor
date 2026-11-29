@@ -9,7 +9,7 @@ V OPNsense otevři **System → Access → Users** nebo **Groups**.
 | Oprávnění | Co umožňuje |
 |-----------|-------------|
 | **Services: Device Monitor (read only)** | Přehled zařízení, export CSV a stav služby. |
-| **Services: Device Monitor (manage)** | Navíc úpravy zařízení, ruční ping, nastavení, zkušební upozornění a ovládání služby. |
+| **Services: Device Monitor (manage)** | Navíc úpravy zařízení, ruční ping, ruční poslech mDNS, nastavení, zkušební upozornění a ovládání služby. |
 | **Firewall Sessions** | Přístup k volitelným údajům o provozu přes firewall. |
 
 Účet s úplným přístupem OPNsense může plugin spravovat. Při upgradu z verze starší než 2.4.14 poskytuje původní delegované oprávnění Device Monitor pouze čtení.
@@ -30,7 +30,7 @@ Použij účet nebo API klíč s příslušným oprávněním. API nastavení vr
 
 | Metoda | Cesta pod `/api/devicemonitor/` | Výsledek |
 |--------|--------------------------------|----------|
-| GET | `devices/stats` | Celkový počet zařízení a počet aktivních podle Hostwatch. |
+| GET | `devices/stats` | Celkový počet zařízení a počet nedávno aktivních podle Hostwatch a povolených čítačů firewallu. |
 | GET | `service/status` | Stav služby. |
 | GET | `config/get` | Nastavení bez uloženého hesla a URL webhooku. |
 | POST | `config/set` | Uložení ověřených nastavení. |

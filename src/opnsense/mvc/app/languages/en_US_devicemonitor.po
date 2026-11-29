@@ -9,7 +9,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Device Monitor 2.4.17\n"
+"Project-Id-Version: Device Monitor 2.4.25\n"
 "POT-Creation-Date: 2026-04-10 00:00+0000\n"
 "PO-Revision-Date: 2026-04-10 00:00+0000\n"
 "Last-Translator: Hacesoft\n"
@@ -653,3 +653,117 @@ msgstr "SMTP server must be a hostname or IP address"
 
 msgid "Invalid interface list"
 msgstr "Invalid interface list"
+
+msgid "Listen for mDNS"
+msgstr "Listen for mDNS"
+
+msgid "Listen for device names and services announced on their local interfaces."
+msgstr "Listen for device names and services announced on their local interfaces."
+
+msgid "One device"
+msgstr "One device"
+
+msgid "One VLAN or interface"
+msgstr "One VLAN or interface"
+
+msgid "Scope"
+msgstr "Scope"
+
+msgid "Device or segment"
+msgstr "Device or segment"
+
+msgid "Start listening"
+msgstr "Start listening"
+
+msgid "Listening for announcements…"
+msgstr "Listening for announcements…"
+
+msgid "No matching announcement was captured. Try again while the device or service starts."
+msgstr "No matching announcement was captured. Try again while the device or service starts."
+
+msgid "Could not start or complete mDNS listening."
+msgstr "Could not start or complete mDNS listening."
+
+msgid "An mDNS listening session is already running."
+msgstr "An mDNS listening session is already running."
+
+msgid "No matching devices are currently available in Hostwatch and Device Monitor."
+msgstr "No matching devices are currently available in Hostwatch and Device Monitor."
+
+msgid "Too many interfaces. Choose one VLAN or device."
+msgstr "Too many interfaces. Choose one VLAN or device."
+
+msgid "Results may be incomplete. A capture failed or reached its packet limit."
+msgstr "Results may be incomplete. A capture failed or reached its packet limit."
+
+msgid "Current name"
+msgstr "Current name"
+
+msgid "mDNS names"
+msgstr "mDNS names"
+
+msgid "Announced services"
+msgstr "Announced services"
+
+msgid "Captured at"
+msgstr "Captured at"
+
+msgid "Use this name"
+msgstr "Use this name"
+
+msgid "Selected devices: %1 · mDNS packets: %2 · From selected devices: %3 · Replies with usable records: %4"
+msgstr "Selected devices: %1 · mDNS packets: %2 · From selected devices: %3 · Replies with usable records: %4"
+
+msgid "Capture failed on this interface."
+msgstr "Capture failed on this interface."
+
+msgid "Captured mDNS traffic"
+msgstr "Captured mDNS traffic"
+
+msgid "Passive capture sends no queries. This list shows the last 20 decoded packets per interface, including traffic from other devices."
+msgstr "Passive capture sends no queries. This list shows the last 20 decoded packets per interface, including traffic from other devices."
+
+msgid "Query"
+msgstr "Query"
+
+msgid "Reply or announcement"
+msgstr "Reply or announcement"
+
+msgid "Selected device"
+msgstr "Selected device"
+
+msgid "No decoded mDNS packets to display."
+msgstr "No decoded mDNS packets to display."
+
+msgid "Capture interface"
+msgstr "Capture interface"
+
+msgid "Source → destination"
+msgstr "Source → destination"
+
+msgid "Packet summary"
+msgstr "Packet summary"
+
+msgid "Listening duration"
+msgstr "Listening duration"
+
+msgid "Stop listening"
+msgstr "Stop listening"
+
+msgid "Stopping listening…"
+msgstr "Stopping listening…"
+
+msgid "Listening stopped. Results captured so far are shown below."
+msgstr "Listening stopped. Results captured so far are shown below."
+
+msgid "Could not stop listening."
+msgstr "Could not stop listening."
+
+msgid "Copy results"
+msgstr "Copy results"
+
+msgid "Copied to clipboard."
+msgstr "Copied to clipboard."
+
+msgid "Could not copy results to the clipboard."
+msgstr "Could not copy results to the clipboard."

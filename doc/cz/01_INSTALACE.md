@@ -6,10 +6,10 @@
 
 Potřebuješ **OPNsense 26.1.5 nebo novější**, přístup k příkazové řádce a oprávnění root. ZIP můžeš na firewall nahrát přes SCP, SFTP nebo například WinSCP. SSH se povoluje v **System → Settings → Administration**.
 
-Nahraj instalační ZIP do `/tmp` a spusť instalaci jako root. Název přizpůsob staženému souboru.
+Stáhni balíček `opnsense-devicemonitor-2.4.25.zip` z [GitHub Releases](https://github.com/hacesoft/opnsense-devicemonitor/releases), nahraj ho do `/tmp` a spusť instalaci jako root. Rozbaluj do prázdného adresáře. Pokud instaluješ jinou verzi, uprav název souboru.
 
 ```sh
-unzip /tmp/opnsense-devicemonitor-2.4.17.zip -d /tmp/devicemonitor-install
+unzip /tmp/opnsense-devicemonitor-2.4.25.zip -d /tmp/devicemonitor-install
 cd /tmp/devicemonitor-install/opnsense-devicemonitor
 sh install.sh
 ```

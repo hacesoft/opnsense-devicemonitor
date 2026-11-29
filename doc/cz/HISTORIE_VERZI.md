@@ -2,6 +2,38 @@
 
 [Přehled projektu](../../README_CZ.md) · [English](../en/CHANGELOG.md)
 
+## v2.4.25
+
+- Zobrazit celé současné a nalezené názvy v přehledu mDNS na jednom řádku.
+
+## v2.4.24
+
+- Zastavit probíhající poslech mDNS a zkopírovat výsledky do schránky.
+
+## v2.4.23
+
+- Přidat viditelný rámeček a vnitřní odsazení dialogu mDNS.
+
+## v2.4.22
+
+- Přidat volbu délky pasivního poslechu mDNS, odpočet a průběžný výpis nejnovějších paketů.
+
+## v2.4.21
+
+- Otevřít seznam paketů mDNS hned po spuštění a obnovovat ho během poslechu.
+
+## v2.4.20
+
+- Zobrazit zachycené dotazy a odpovědi mDNS v rozbalitelném seznamu paketů.
+
+## v2.4.19
+
+- Prodloužit ruční poslech mDNS na 25 sekund, korektně ukončit zachytávání a zobrazit počty paketů po rozhraních.
+
+## v2.4.18
+
+- Přidat ruční pasivní poslech mDNS pro názvy zařízení a oznámené služby.
+
 ## v2.4.17
 
 - Widget na nástěnce počítá nedávnou aktivitu z Hostwatch i z čítačů firewallu, pokud jsou zapnuté a účet má příslušné oprávnění.

@@ -9,7 +9,7 @@ In OPNsense, go to **System → Access → Users** or **Groups**.
 | Privilege | Scope |
 |-----------|-------|
 | **Services: Device Monitor (read only)** | Device list, CSV export and service status. |
-| **Services: Device Monitor (manage)** | Also allows device edits, manual ping, settings, test notifications and service controls. |
+| **Services: Device Monitor (manage)** | Also allows device edits, manual ping, on-demand mDNS listening, settings, test notifications and service controls. |
 | **Firewall Sessions** | Access to optional firewall activity data. |
 
 OPNsense accounts with full access can manage the plugin. When upgrading from a release older than 2.4.14, the existing delegated Device Monitor privilege becomes read-only.
@@ -30,7 +30,7 @@ Use an account or API key with the relevant privilege. The settings API reports 
 
 | Method | Path under `/api/devicemonitor/` | Result |
 |--------|----------------------------------|--------|
-| GET | `devices/stats` | Total devices and the active count from Hostwatch. |
+| GET | `devices/stats` | Total devices and the recent activity count from Hostwatch and, when enabled and permitted, firewall packet counters. |
 | GET | `service/status` | Service status. |
 | GET | `config/get` | Settings with the saved password and webhook URL omitted. |
 | POST | `config/set` | Validate and save settings. |

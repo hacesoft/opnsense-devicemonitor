@@ -34,6 +34,16 @@ The service keeps counting with the browser closed. After 15 minutes without an 
 
 Traffic switched within a VLAN can bypass the firewall. A quiet device may still respond to a manual ping. Firewall counters can include packets sent to an IP address.
 
+### Find names and services with mDNS
+
+1. In **Devices → Listen for mDNS**, select one device, one VLAN or interface, or all listed devices.
+2. Select **25 seconds**, **1 minute** or **3 minutes** and click **Start listening**. The default is 3 minutes. The countdown and packet counters update during the capture.
+3. Read the results to see current and discovered names, advertised services with their ports, and the capture time. Select **Use this name** to save a discovered name as the device's manual name.
+
+**Captured mDNS traffic** shows the last 20 decoded queries and replies per interface, including packets from other devices. **Stop listening** ends the capture early and keeps the results. **Copy results** copies the counters, discovered results and current packet list as plain text.
+
+Listening is passive and works on the local interfaces where Hostwatch saw the selected devices. A quiet device may produce no result. The service list describes what devices advertised. It does not check whether those services accept connections. This action requires the Device Monitor management privilege.
+
 ## Email notifications
 
 In **Email Notifications**, enable email and enter the recipient and an allowed sender address. Choose a delivery method:

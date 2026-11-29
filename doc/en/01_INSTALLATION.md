@@ -6,10 +6,10 @@
 
 You need **OPNsense 26.1.5 or later**, shell access and root privileges. Transfer the ZIP to the firewall using SCP, SFTP or a client such as WinSCP. SSH can be enabled under **System → Settings → Administration**.
 
-Upload the installation ZIP to `/tmp` and run the installer as root. Adjust the filename to match your download.
+Download the `opnsense-devicemonitor-2.4.25.zip` asset from [GitHub Releases](https://github.com/hacesoft/opnsense-devicemonitor/releases), upload it to `/tmp` and run the installer as root. Use an empty extraction directory and adjust the filename if you downloaded another version.
 
 ```sh
-unzip /tmp/opnsense-devicemonitor-2.4.17.zip -d /tmp/devicemonitor-install
+unzip /tmp/opnsense-devicemonitor-2.4.25.zip -d /tmp/devicemonitor-install
 cd /tmp/devicemonitor-install/opnsense-devicemonitor
 sh install.sh
 ```

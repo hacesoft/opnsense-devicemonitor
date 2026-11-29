@@ -8,12 +8,13 @@ Device Monitor je plugin pro OPNsense, který sleduje síťová zařízení pomo
 
 - Přehled nalezených zařízení s MAC a IP adresou, názvem, výrobcem, VLAN a časem posledního pozorování Hostwatch.
 - Označení známých zařízení, ruční ping a export vyfiltrovaného seznamu do CSV. Aktivitu z Hostwatch lze doplnit údaji firewallu.
+- Ruční poslech mDNS pro zjištění názvů a oznámených služeb. Živý výpis paketů a kopírování výsledků.
 - E-mail přes přímé SMTP. Podporované zůstávají i stávající konfigurace místního Sendmailu/Postfixu. Webhooky pro ntfy.sh, Discord a obecné HTTP cíle.
 - Widget v OPNsense Lobby s počtem zařízení a stavem služby. Ovládání služby ve webovém rozhraní.
 
 ## Instalace
 
-Vyžaduje **OPNsense 26.1.5 nebo novější**. Postupuj podle [návodu k instalaci](doc/cz/01_INSTALACE.md).
+Vyžaduje **OPNsense 26.1.5 nebo novější**. Stáhni instalační ZIP z [GitHub Releases](https://github.com/hacesoft/opnsense-devicemonitor/releases) a postupuj podle [návodu k instalaci a aktualizaci](doc/cz/01_INSTALACE.md).
 
 ## Dokumentace
 

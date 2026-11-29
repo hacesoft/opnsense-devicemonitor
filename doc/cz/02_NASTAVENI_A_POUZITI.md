@@ -34,6 +34,16 @@ Volbu najdeš v **Ostatní nastavení**. Ve výchozím stavu je vypnutá. Služb
 
 Provoz přepínaný uvnitř stejné VLAN může firewall obejít. Zařízení, které nevysílá žádný provoz, může přesto fungovat a odpovídat na ruční ping. Čítače firewallu zahrnují i pakety poslané na danou IP adresu.
 
+### Dohledání názvů a služeb přes mDNS
+
+1. V přehledu **Zařízení → Poslech mDNS** vyber jedno zařízení, jednu VLAN či rozhraní nebo všechna evidovaná zařízení.
+2. Vyber **25 sekund**, **1 minutu** nebo **3 minuty** a klikni na **Spustit poslech**. Výchozí jsou 3 minuty. Odpočet i počítadla paketů se aktualizují během poslechu.
+3. Ve výsledcích uvidíš současné i nalezené názvy, oznámené služby s porty a čas zachycení. Tlačítko **Použít tento název** uloží vybraný název jako ruční název zařízení.
+
+**Zachycený provoz mDNS** ukazuje posledních 20 rozpoznaných dotazů a odpovědí na každém rozhraní, včetně paketů ostatních zařízení. **Zastavit poslech** ukončí zachytávání a ponechá dosavadní výsledky. **Kopírovat výsledky** zkopíruje počítadla, nalezené údaje a aktuální výpis paketů jako prostý text.
+
+Pasivní poslech probíhá na místních rozhraních, kde Hostwatch vybraná zařízení zaznamenal. Tiché zařízení může zůstat bez výsledku. Přehled ukazuje oznámené služby, jejich dostupnost se při poslechu neověřuje. Akce vyžaduje oprávnění ke správě Device Monitoru.
+
 ## E-mailová upozornění
 
 V kartě **Email notifikace (Email Notifications)** zapni e-mail a vyplň adresu příjemce a povolenou adresu odesílatele. Zvol způsob doručení:

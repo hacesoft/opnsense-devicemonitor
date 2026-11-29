@@ -1,5 +1,13 @@
 {# Předpony: arr = pole, b = příznak, i = číslo, map = mapa, o = objekt, s = řetězec, set = množina, x = hodnota proměnlivého typu, $ = objekt jQuery.
-   Historie: 2.4.14 – ochrana exportu CSV a ovládání podle oprávnění.
+   Historie: 2.4.25 – zobrazení celých názvů mDNS bez zalomení.
+   2.4.24 – zastavení poslechu a kopírování výsledků.
+   2.4.23 – zvýraznění okraje a odsazení dialogu mDNS.
+   2.4.22 – volitelná délka a odpočet poslechu mDNS.
+   2.4.21 – otevřený živý výpis během poslechu mDNS.
+   2.4.20 – podrobný výpis zachyceného provozu mDNS.
+   2.4.19 – diagnostika počtu zachycených paketů v dialogu mDNS.
+   2.4.18 – dialog ručního poslechu mDNS a oznámených služeb.
+   2.4.14 – ochrana exportu CSV a ovládání podle oprávnění.
    2.4.10 – posuv tabulky a společný stav z Hostwatch a čítačů PF.
    2.4.9 – odpočet k pevnému termínu přehledu PF.
    2.4.8 – souhrny ze služby Device Monitor a odpočet v záhlaví.
@@ -27,6 +35,28 @@
         contain: inline-size;
     }
     #btn-clear[hidden], #btn-scan-now[hidden], #grid-devices [hidden] { display: none !important; }
+    #dm-mdns-modal .modal-content {
+        border: 1px solid #7b808a;
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .42);
+    }
+    #dm-mdns-modal .modal-body {
+        padding: 16px;
+    }
+    #dm-mdns-results-scroll {
+        max-width: 100%;
+        max-height: 45vh;
+        overflow: auto;
+    }
+    #dm-mdns-results .dm-mdns-name {
+        white-space: nowrap;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+    #dm-mdns-results .dm-mdns-name-choice .btn {
+        display: block;
+        margin: 3px 0 5px;
+    }
 </style>
 <div class="content-box" style="min-width:0;max-width:100%;">
     <div class="content-box-main" style="min-width:0;max-width:100%;">
@@ -109,6 +139,12 @@
                 <i class="fa fa-search"></i>
             </button>
 
+            {% if dmCanManage %}
+                <button id="btn-mdns" type="button" class="btn btn-default" data-toggle="modal" data-target="#dm-mdns-modal">
+                    {{ dmLabels['mdns_title']|e }}
+                </button>
+            {% endif %}
+
             <button id="btn-export" class="btn btn-default" title="{{ lang._('Export to CSV') }}">
                 <i class="fa fa-download"></i>
             </button>
@@ -174,6 +210,99 @@
     </div>
 </div>
 
+{% if dmCanManage %}
+<div class="modal fade" id="dm-mdns-modal" tabindex="-1" role="dialog" aria-labelledby="dm-mdns-title"
+     data-working="{{ dmLabels['mdns_working']|e }}"
+     data-stopping="{{ dmLabels['mdns_stopping']|e }}"
+     data-stopped="{{ dmLabels['mdns_stopped']|e }}"
+     data-stop-error="{{ dmLabels['mdns_stop_error']|e }}"
+     data-copied="{{ dmLabels['mdns_copied']|e }}"
+     data-copy-error="{{ dmLabels['mdns_copy_error']|e }}"
+     data-empty="{{ dmLabels['mdns_empty']|e }}"
+     data-error="{{ dmLabels['mdns_error']|e }}"
+     data-busy="{{ dmLabels['mdns_busy']|e }}"
+     data-no-targets="{{ dmLabels['mdns_no_targets']|e }}"
+     data-too-many="{{ dmLabels['mdns_too_many']|e }}"
+     data-partial="{{ dmLabels['mdns_partial']|e }}"
+     data-diagnostic="{{ dmLabels['mdns_diagnostic']|e }}"
+     data-interface-error="{{ dmLabels['mdns_interface_error']|e }}"
+     data-trace-query="{{ dmLabels['mdns_trace_query']|e }}"
+     data-trace-reply="{{ dmLabels['mdns_trace_reply']|e }}"
+     data-trace-selected="{{ dmLabels['mdns_trace_selected']|e }}"
+     data-trace-empty="{{ dmLabels['mdns_trace_empty']|e }}"
+     data-use="{{ dmLabels['mdns_use']|e }}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ lang._('Close') }}">&times;</button>
+                <h4 class="modal-title" id="dm-mdns-title">{{ dmLabels['mdns_title']|e }}</h4>
+            </div>
+            <div class="modal-body">
+                <p>{{ dmLabels['mdns_description']|e }}</p>
+                <div class="form-group">
+                    <label for="dm-mdns-scope">{{ dmLabels['mdns_scope']|e }}</label>
+                    <select id="dm-mdns-scope" class="form-control">
+                        <option value="device">{{ dmLabels['mdns_device']|e }}</option>
+                        <option value="vlan">{{ dmLabels['mdns_vlan']|e }}</option>
+                        <option value="all">{{ dmLabels['all_devices']|e }}</option>
+                    </select>
+                </div>
+                <div id="dm-mdns-target-group" class="form-group">
+                    <label for="dm-mdns-target">{{ dmLabels['mdns_target']|e }}</label>
+                    <select id="dm-mdns-target" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label for="dm-mdns-duration">{{ dmLabels['mdns_duration']|e }}</label>
+                    <select id="dm-mdns-duration" class="form-control">
+                        <option value="25">25 s</option>
+                        <option value="60">1 min</option>
+                        <option value="180" selected>3 min</option>
+                    </select>
+                </div>
+                <p id="dm-mdns-countdown"></p>
+                <p id="dm-mdns-status" role="status" aria-live="polite"></p>
+                <ul id="dm-mdns-diagnostics"></ul>
+                <details id="dm-mdns-trace" hidden>
+                    <summary>{{ dmLabels['mdns_trace_title']|e }}</summary>
+                    <p>{{ dmLabels['mdns_trace_help']|e }}</p>
+                    <p id="dm-mdns-trace-empty"></p>
+                    <div class="table-responsive" style="max-height:30vh;overflow:auto;">
+                        <table class="table table-condensed table-striped">
+                            <thead><tr>
+                                <th>{{ dmLabels['mdns_seen']|e }}</th>
+                                <th>{{ dmLabels['mdns_trace_interface']|e }}</th>
+                                <th>{{ dmLabels['mdns_trace_route']|e }}</th>
+                                <th>{{ dmLabels['mdns_trace_content']|e }}</th>
+                            </tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </details>
+                <div class="table-responsive" id="dm-mdns-results-scroll" tabindex="0" role="region"
+                     aria-labelledby="dm-mdns-title">
+                    <table id="dm-mdns-results" class="table table-condensed table-striped" style="display:none;">
+                        <thead><tr>
+                            <th>{{ lang._('IP Address') }} / {{ lang._('VLAN') }}</th>
+                            <th>{{ dmLabels['mdns_current']|e }}</th>
+                            <th>{{ dmLabels['mdns_names']|e }}</th>
+                            <th>{{ dmLabels['mdns_services']|e }}</th>
+                            <th>{{ dmLabels['mdns_seen']|e }}</th>
+                        </tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span id="dm-mdns-copy-status" role="status"></span>
+                <button type="button" class="btn btn-default" id="dm-mdns-copy" disabled>{{ dmLabels['mdns_copy']|e }}</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">{{ lang._('Close') }}</button>
+                <button type="button" class="btn btn-warning" id="dm-mdns-stop" disabled>{{ dmLabels['mdns_stop']|e }}</button>
+                <button type="button" class="btn btn-primary" id="dm-mdns-start">{{ dmLabels['mdns_start']|e }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
 
 <script>
 $(document).ready(function() {
@@ -885,6 +1014,275 @@ $(document).ready(function() {
     $('#filter-status').on('change',function(){ sActiveStatus=$(this).val(); applyFilters(); });
 
     $('#btn-refresh').on('click',function(){ loadDevices(); });
+
+    var $mdnsModal = $('#dm-mdns-modal');
+    var $mdnsScope = $('#dm-mdns-scope');
+    var $mdnsTarget = $('#dm-mdns-target');
+    var $mdnsDuration = $('#dm-mdns-duration');
+    var $mdnsCountdown = $('#dm-mdns-countdown');
+    var $mdnsStart = $('#dm-mdns-start');
+    var $mdnsStop = $('#dm-mdns-stop');
+    var $mdnsCopy = $('#dm-mdns-copy');
+    var $mdnsCopyStatus = $('#dm-mdns-copy-status');
+    var $mdnsStatus = $('#dm-mdns-status');
+    var $mdnsDiagnostics = $('#dm-mdns-diagnostics');
+    var $mdnsTrace = $('#dm-mdns-trace');
+    var $mdnsResults = $('#dm-mdns-results');
+    var oMdnsLabels = $mdnsModal.data() || {};
+    var bMdnsRunning = false;
+    var sMdnsJob = '';
+
+    // Bez vstupu. Obnoví možnosti podle uložených zařízení a zvoleného rozsahu.
+    function updateMdnsTargets() {
+        var sScope = $mdnsScope.val();
+        var sPrevious = $mdnsTarget.val();
+        $mdnsTarget.empty();
+        $('#dm-mdns-target-group').toggle(sScope !== 'all');
+        if (sScope === 'device') {
+            arrAllRows.slice().sort((oLeft, oRight) => String(oLeft.ip).localeCompare(String(oRight.ip), undefined, {numeric: true}))
+                .forEach(function(oRow) {
+                    var sLabel = [oRow.ip, getDeviceHostname(oRow), oRow.vlan].filter(Boolean).join(' · ');
+                    $mdnsTarget.append($('<option>').val(oRow.mac).text(sLabel));
+                });
+        } else if (sScope === 'vlan') {
+            Array.from(new Set(arrAllRows.map(oRow => oRow.vlan).filter(Boolean))).sort()
+                .forEach(sVlan => $mdnsTarget.append($('<option>').val(sVlan).text(oVlanNames[sVlan] || sVlan)));
+        }
+        if ($mdnsTarget.find('option').toArray().some(oOption => oOption.value === sPrevious)) {
+            $mdnsTarget.val(sPrevious);
+        }
+        $mdnsStart.prop('disabled', bMdnsRunning || (sScope === 'all' ? !arrAllRows.length : !$mdnsTarget.val()));
+    }
+
+    // Vstup: nalezený název a zařízení. Uloží název až po ručním výběru.
+    function useMdnsName($button, sName, oDevice, $current) {
+        $button.prop('disabled', true);
+        $.ajax({
+            url: '/api/devicemonitor/devices/updatehostname', type: 'POST',
+            data: {mac: oDevice.mac, hostname: sName}
+        }).done(function(oResult) {
+            var bSaved = oResult.result === 'saved';
+            showToast(bSaved ? oTranslations.hostname_saved : oTranslations.hostname_error, bSaved ? 'success' : 'error');
+            if (bSaved) {
+                $current.text(sName);
+                loadDevices();
+            }
+        }).fail(function() {
+            showToast(oTranslations.hostname_error, 'error');
+        }).always(function() {
+            $button.prop('disabled', false);
+        });
+    }
+
+    // Vstup: diagnostika rozhraní. Zobrazí zachycené dotazy a odpovědi jako text.
+    function renderMdnsTrace(arrInterfaces, bListening) {
+        var oScroll = $mdnsTrace.find('.table-responsive').get(0);
+        var iScrollTop = oScroll.scrollTop;
+        var $body = $mdnsTrace.find('tbody').empty();
+        var arrTrace = arrInterfaces.flatMap(function(oInterface) {
+            return (oInterface.trace || []).map(oEntry => ({...oEntry, interface: oInterface.interface}));
+        }).sort((oLeft, oRight) => oLeft.seenAt - oRight.seenAt);
+        arrTrace.forEach(function(oEntry) {
+            var sType = oEntry.response ? oMdnsLabels.traceReply : oMdnsLabels.traceQuery;
+            var sSource = oEntry.source.includes(':') ? '[' + oEntry.source + ']' : oEntry.source;
+            var sDestination = oEntry.destination.includes(':') ? '[' + oEntry.destination + ']' : oEntry.destination;
+            var sRoute = sSource + ':' + oEntry.sourcePort + ' → ' + sDestination + ':' + oEntry.destinationPort;
+            var $content = $('<td>').css('overflow-wrap', 'anywhere').append($('<strong>').text(sType));
+            if (oEntry.selected) {
+                $content.append($('<span>').text(' · ' + oMdnsLabels.traceSelected));
+            }
+            oEntry.details.forEach(sDetail => $content.append($('<div>').text(sDetail)));
+            $body.append($('<tr>').append(
+                $('<td>').text(formatLocalTime(oEntry.seenAt)),
+                $('<td>').text(oEntry.interface), $('<td>').text(sRoute), $content
+            ));
+        });
+        $mdnsTrace.find('table').toggle(arrTrace.length > 0);
+        $('#dm-mdns-trace-empty').text(arrTrace.length ? '' : (bListening ? oMdnsLabels.working : oMdnsLabels.traceEmpty));
+        $mdnsTrace.prop('hidden', false);
+        oScroll.scrollTop = iScrollTop;
+    }
+
+    // Vstup: průběžné nebo konečné souhrny rozhraní. Vykreslí počítadla poslechu.
+    function renderMdnsDiagnostics(arrInterfaces) {
+        $mdnsDiagnostics.empty();
+        arrInterfaces.forEach(function(oInterface) {
+            var sMessage = oInterface.status === 'failed' ? oMdnsLabels.interfaceError
+                : oMdnsLabels.diagnostic.replace('%1', oInterface.targets).replace('%2', oInterface.packets)
+                    .replace('%3', oInterface.matched).replace('%4', oInterface.responses);
+            $mdnsDiagnostics.append($('<li>').text(oInterface.interface + ' — ' + sMessage));
+        });
+    }
+
+    // Vstup: konečná odpověď poslechu. Vykreslí názvy a služby jako text.
+    function renderMdnsResults(oReport) {
+        var dErrors = {busy: oMdnsLabels.busy, no_targets: oMdnsLabels.noTargets, too_many_interfaces: oMdnsLabels.tooMany};
+        if (oReport?.result !== 'ok' || !Array.isArray(oReport.devices)) {
+            $mdnsStatus.text(dErrors[oReport?.result] || oMdnsLabels.error);
+            return;
+        }
+        var bPartial = oReport.failed > 0 || oReport.limited > 0;
+        $mdnsStatus.text([
+            oReport.stopped ? oMdnsLabels.stopped : '',
+            bPartial ? oMdnsLabels.partial : '',
+            oReport.devices.length ? '' : oMdnsLabels.empty
+        ].filter(Boolean).join(' '));
+        var arrInterfaces = oReport.interfaces || [];
+        renderMdnsDiagnostics(arrInterfaces);
+        renderMdnsTrace(arrInterfaces, false);
+        var $results = $mdnsResults.find('tbody');
+        oReport.devices.forEach(function(oDevice) {
+            var oRow = arrAllRows.find(oItem => oItem.mac === oDevice.mac && oItem.ip === oDevice.ip);
+            if (!oRow) return;
+            var $current = $('<td class="dm-mdns-name">').text(getDeviceHostname(oRow) || '—');
+            var $names = $('<td>');
+            oDevice.names.forEach(function(sName) {
+                var $button = $('<button type="button" class="btn btn-default btn-xs">').text(oMdnsLabels.use);
+                $button.on('click', function() { useMdnsName($button, sName, oDevice, $current); });
+                $names.append($('<div class="dm-mdns-name-choice">').append(
+                    $('<span class="dm-mdns-name">').text(sName),
+                    $button
+                ));
+            });
+            var $services = $('<td>');
+            oDevice.services.forEach(function(oService) {
+                var sService = [oService.name, oService.type, oService.host + ':' + oService.port].join(' · ');
+                $services.append($('<div>').text(sService));
+            });
+            if (!oDevice.services.length) $services.text('—');
+            $results.append($('<tr>').append(
+                $('<td>').text(oDevice.ip + ' · ' + (oVlanNames[oDevice.vlan] || oDevice.vlan)),
+                $current, $names, $services, $('<td>').text(formatLocalTime(oDevice.seenAt))
+            ));
+        });
+        var bHasRows = $results.children().length > 0;
+        $mdnsResults.toggle(bHasRows);
+        if (!bHasRows && oReport.devices.length) {
+            $mdnsStatus.text(oMdnsLabels.noTargets);
+        }
+    }
+
+    $mdnsModal.on('show.bs.modal', updateMdnsTargets);
+    $mdnsScope.on('change', updateMdnsTargets);
+    $mdnsStop.on('click', async function() {
+        var sJob = sMdnsJob;
+        if (!sJob) return;
+        $mdnsStop.prop('disabled', true);
+        $mdnsStatus.text(oMdnsLabels.stopping);
+        try {
+            var oStop = await $.ajax({
+                url: '/api/devicemonitor/service/mdnsstop', type: 'POST',
+                data: {job: sJob}, timeout: 8000
+            });
+            if (oStop.result !== 'stopping') throw new Error('mDNS stop failed');
+        } catch (oError) {
+            if (sJob === sMdnsJob) {
+                $mdnsStatus.text(oMdnsLabels.stopError);
+                $mdnsStop.prop('disabled', false);
+            }
+        }
+    });
+
+    // Bez vstupu. Zkopíruje počítadla, nalezené služby a aktuální výpis paketů jako text.
+    $mdnsCopy.on('click', async function() {
+        var arrText = [$('#dm-mdns-title').text(), $mdnsStatus.text(), ...$mdnsDiagnostics.find('li').map(function() {
+            return $(this).text();
+        }).get()];
+        $mdnsResults.add($mdnsTrace.find('table')).each(function() {
+            var $table = $(this);
+            if (!$table.find('tbody tr').length) return;
+            arrText.push('');
+            $table.find('tr').each(function() {
+                arrText.push($(this).children('th, td').map(function() {
+                    var $cell = $(this).clone();
+                    $cell.find('button').remove();
+                    $cell.find('div').prepend(' · ');
+                    return $cell.text().trim();
+                }).get().join(' | '));
+            });
+        });
+        var sText = arrText.join('\n');
+        try {
+            await navigator.clipboard.writeText(sText);
+        } catch (oError) {
+            var oFocus = document.activeElement;
+            var $field = $('<textarea readonly>').val(sText).css({position: 'fixed', opacity: 0}).appendTo($mdnsModal);
+            var bCopied = false;
+            try {
+                $field.get(0).select();
+                bCopied = document.execCommand('copy');
+            } catch (oCopyError) {
+                bCopied = false;
+            } finally {
+                $field.remove();
+                oFocus?.focus();
+            }
+            if (!bCopied) {
+                $mdnsCopyStatus.text(oMdnsLabels.copyError);
+                return;
+            }
+        }
+        $mdnsCopyStatus.text(oMdnsLabels.copied);
+    });
+
+    // Bez vstupu. Otevře výpis hned a načítá stav poslechu až do jeho ukončení.
+    $mdnsStart.on('click', async function() {
+        if (bMdnsRunning) return;
+        var sScope = $mdnsScope.val();
+        var sTarget = $mdnsTarget.val() || '';
+        var sDuration = $mdnsDuration.val();
+        bMdnsRunning = true;
+        $mdnsStart.prop('disabled', true);
+        $mdnsCopy.prop('disabled', true);
+        $mdnsCopyStatus.empty();
+        $mdnsScope.add($mdnsTarget).add($mdnsDuration).prop('disabled', true);
+        $mdnsResults.hide().find('tbody').empty();
+        $mdnsDiagnostics.empty();
+        $mdnsTrace.prop('open', true);
+        renderMdnsTrace([], true);
+        $mdnsStatus.text(oMdnsLabels.working);
+        try {
+            var oStart = await $.ajax({
+                url: '/api/devicemonitor/service/mdns', type: 'POST',
+                data: {scope: sScope, target: sTarget, duration: sDuration}, timeout: 10000
+            });
+            if (oStart.result !== 'started') throw new Error('mDNS start failed');
+            sMdnsJob = oStart.job;
+            $mdnsStop.prop('disabled', false);
+            var iListenUntil = Date.now() + oStart.duration * 1000;
+            var iDeadline = iListenUntil + 20000;
+            while (Date.now() < iDeadline) {
+                var iRemaining = Math.max(0, Math.ceil((iListenUntil - Date.now()) / 1000));
+                $mdnsCountdown.text(Math.floor(iRemaining / 60) + ':' + String(iRemaining % 60).padStart(2, '0'));
+                var oReport = await $.ajax({
+                    url: '/api/devicemonitor/service/mdnsprogress', type: 'POST',
+                    data: {job: oStart.job}, timeout: 8000
+                });
+                if (oReport.result === 'listening') {
+                    renderMdnsDiagnostics(oReport.interfaces || []);
+                    renderMdnsTrace(oReport.interfaces || [], true);
+                    $mdnsCopy.prop('disabled', !$mdnsDiagnostics.children().length);
+                } else if (oReport.result !== 'pending') {
+                    if (oReport.result !== 'ok') renderMdnsTrace([], false);
+                    renderMdnsResults(oReport);
+                    $mdnsCopy.prop('disabled', false);
+                    return;
+                }
+                await new Promise(fnResolve => setTimeout(fnResolve, 1000));
+            }
+            throw new Error('mDNS result timed out');
+        } catch (oError) {
+            $mdnsStatus.text(oMdnsLabels.error);
+            $('#dm-mdns-trace-empty').text('');
+        } finally {
+            bMdnsRunning = false;
+            sMdnsJob = '';
+            $mdnsStop.prop('disabled', true);
+            $mdnsCountdown.empty();
+            $mdnsScope.add($mdnsTarget).add($mdnsDuration).prop('disabled', false);
+            updateMdnsTargets();
+        }
+    });
 
     $('#btn-scan-now').on('click', function() {
         var $btn = $(this);
